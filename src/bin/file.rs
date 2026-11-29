@@ -376,6 +376,30 @@ fn u32be(d: &[u8], at: usize) -> Option<u32> {
     Some(u32::from_be_bytes(d.get(at..at + 4)?.try_into().ok()?))
 }
 
+/// "Mach-O 64-bit arm64 executable", as file 5.4x starts it (without its `flags:<...>` list).
+fn macho_description(d: &[u8]) -> Option<String> {
+    let class = match u32le(d, 0)? {
+        0xfeed_facf => "64-bit",
+        0xfeed_face => "32-bit",
+        _ => return None,
+    };
+    let cpu = match u32le(d, 4)? {
+        0x0100_000c => "arm64",
+        0x0100_0007 => "x86_64",
+        0x0000_000c => "arm",
+        0x0000_0007 => "i386",
+        _ => "unknown",
+    };
+    let kind = match u32le(d, 12)? {
+        1 => "object",
+        2 => "executable",
+        6 => "dynamically linked shared library",
+        8 => "bundle",
+        _ => "file",
+    };
+    Some(format!("Mach-O {class} {cpu} {kind}"))
+}
+
 fn binary_magic(d: &[u8]) -> Option<(String, &'static str)> {
     if d.starts_with(b"MZ") {
         if let Some(pe) = pe_description(d) {
@@ -397,6 +421,9 @@ fn binary_magic(d: &[u8]) -> Option<(String, &'static str)> {
             format!("ELF {class}-bit {order} {kind}"),
             "application/x-executable",
         ));
+    }
+    if let Some(macho) = macho_description(d) {
+        return Some((macho, "application/x-mach-binary"));
     }
     if d.starts_with(b"\x89PNG\r\n\x1a\n") && d.len() >= 26 && &d[12..16] == b"IHDR" {
         let (w, h) = (u32be(d, 16)?, u32be(d, 20)?);
@@ -587,9 +614,27 @@ mod tests {
     }
 
     #[test]
-    fn this_test_binary_is_a_pe_or_elf() {
+    fn this_test_binary_is_a_pe_elf_or_mach_o() {
         let exe = std::fs::read(std::env::current_exe().unwrap()).unwrap();
         let d = desc(&exe);
-        assert!(d.starts_with("PE32") || d.starts_with("ELF"), "{d}");
+        assert!(
+            d.starts_with("PE32") || d.starts_with("ELF") || d.starts_with("Mach-O"),
+            "{d}"
+        );
+    }
+
+    #[test]
+    fn mach_o_headers() {
+        let mut h = Vec::new();
+        for w in [0xfeed_facf_u32, 0x0100_000c, 0, 2, 0, 0, 0, 0] {
+            h.extend_from_slice(&w.to_le_bytes());
+        }
+        assert_eq!(desc(&h), "Mach-O 64-bit arm64 executable");
+        h[4..8].copy_from_slice(&0x0100_0007_u32.to_le_bytes());
+        h[12..16].copy_from_slice(&6_u32.to_le_bytes());
+        assert_eq!(
+            desc(&h),
+            "Mach-O 64-bit x86_64 dynamically linked shared library"
+        );
     }
 }
