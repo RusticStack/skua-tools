@@ -166,10 +166,6 @@ pub struct Encoder {
 }
 
 impl Encoder {
-    pub fn kind(&self) -> Kind {
-        self.kind
-    }
-
     pub fn new(kind: Kind) -> Encoder {
         let (rs, key) = match kind {
             Kind::Rs(k) => (rs_encoding(k).map(|e| e.new_encoder()), k),

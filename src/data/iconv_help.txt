@@ -1,29 +1,30 @@
 Usage: iconv [OPTION...] [-f ENCODING] [-t ENCODING] [INPUTFILE...]
-or:    iconv -l
+   or: iconv -l
 
-Converts text from one encoding to another encoding.
+Convert the input's text from ENCODING to ENCODING, writing the result to
+standard output. With no INPUTFILE, or when INPUTFILE is -, read standard
+input. An encoding name may be followed by //TRANSLIT or //IGNORE.
 
-Options controlling the input and output format:
+Input and output:
   -f ENCODING, --from-code=ENCODING
-                              the encoding of the input
+                              read the input as ENCODING
   -t ENCODING, --to-code=ENCODING
-                              the encoding of the output
+                              write the output as ENCODING
 
-Options controlling conversion problems:
-  -c                          discard unconvertible characters
+Characters the output cannot hold:
+  -c                          drop them silently
   --unicode-subst=FORMATSTRING
-                              substitution for unconvertible Unicode characters
-  --byte-subst=FORMATSTRING   substitution for unconvertible bytes
+                              write the code point with the format
+  --byte-subst=FORMATSTRING   write each unreadable input byte with it
   --widechar-subst=FORMATSTRING
-                              substitution for unconvertible wide characters
+                              write each unconvertible character with it
 
-Options controlling error output:
-  -s, --silent                suppress error messages about conversion problems
+Diagnostics:
+  -s, --silent                print no error messages
 
-Informative output:
-  -l, --list                  list the supported encodings
-  --help                      display this help and exit
-  --version                   output version information and exit
+Information:
+  -l, --list                  print every supported encoding
+      --help                  print this text and exit
+      --version               print the program's version and exit
 
-Report bugs in the bug tracker at <https://savannah.gnu.org/projects/libiconv>
-or by email to <bug-gnu-libiconv@gnu.org>.
+Report bugs through the Skua tools repository.
