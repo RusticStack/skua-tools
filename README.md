@@ -7,7 +7,7 @@ Git Bash's output, so these are small native programs written for that output.
 
 - `file`: text (ASCII, UTF-8, UTF-8 with BOM, ISO-8859, extended ASCII; CRLF/CR/LF terminators,
   no terminators, very long lines, escape sequences), scripts by `#!` (sh, bash, python, node,
-  perl, ...), JSON, XML, HTML, PE/ELF executables, PNG, GIF, JPEG, PDF, archives, `empty`,
+  perl, ...), JSON, XML, HTML, PE/ELF/Mach-O executables (Mach-O without libmagic's `flags:<...>`), PNG, GIF, JPEG, PDF, archives, `empty`,
   `directory`, symbolic links; anything else is `data`. Options `-b -L -h -i -N -F -f
   --mime-type --mime-encoding`. Not done: libmagic's source-language guesses (`C source`),
   gzip header details.
