@@ -22,7 +22,7 @@ Git Bash's output, so these are small native programs written for that output.
 - `zip`: Info-ZIP Zip 3.0 behaviour from its documentation (Git for Windows has no zip, so no reference run): `-r -j -D -q -0..-9 -x -i -u -f -d -m -@ -T`. No Zip64 writing, encryption or comments.
 - `xxd`: byte-for-byte with Git Bash's xxd (all dump modes and `-r`).
 - `column`: util-linux 2.40 `column` (fill, table and JSON modes).
-- `iconv`: GNU libiconv 1.19 behaviour for UTF-8/16/32, UCS, ASCII, Latin-1, Windows-125x, ISO-8859-x, `//TRANSLIT`, `//IGNORE`; CJK and a few others follow WHATWG tables.
+- `iconv`: Git Bash's `iconv` (GNU libiconv 1.19-compatible) behaviour for UTF-8/16/32, UCS, ASCII, Latin-1, Windows-125x, ISO-8859-x, `//TRANSLIT`, `//IGNORE`; CJK and a few others follow WHATWG tables; the `//TRANSLIT` table is Skua's own, generated from the Unicode Character Database (`tools/gen_iconv_translit.py`).
 - `start`: `cmd.exe /c start "" ARGS` with complete escaping; `SKUA_START_DRY_RUN=1` prints instead of running.
 - `egrep` / `fgrep`: `grep -E` / `grep -F` launchers (the sibling `grep.exe` first, else `grep` on PATH).
 - `id`: Git Bash's (GNU coreutils 8.32 on Cygwin) `id` with Git for Windows' default `nsswitch.conf`: uid/gid from the process token with Cygwin's SID mapping (`0x30000 + RID` for local accounts, well-known SIDs fixed), user names from Windows accounts, no group names (`cannot find name for group ID`, status 1), the current user's groups = the primary group. All options, errors and statuses as Git Bash's; `--version` says `id (skua-tools)`.

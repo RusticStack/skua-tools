@@ -20,7 +20,9 @@ fn table() -> &'static Vec<(u32, &'static str)> {
     })
 }
 
-/// The ASCII approximation of `cp` as libiconv's `//TRANSLIT` writes it.
+/// The ASCII approximation of `cp`. The table is generated from the Unicode
+/// Character Database by `tools/gen_iconv_translit.py`, not from GNU libiconv's
+/// `lib/translit.def`.
 pub fn translit(cp: u32) -> Option<&'static str> {
     let t = table();
     t.binary_search_by_key(&cp, |e| e.0).ok().map(|i| t[i].1)
@@ -150,42 +152,4 @@ impl Format {
         }
         out
     }
-}
-
-/// Target-specific `//TRANSLIT` results (as bytes of that character set) where libiconv prefers
-/// a candidate that is not ASCII, e.g. acute accent plus letter for ISO-8859-1.
-pub fn translit_for(target: super::charset::Kind, cp: u32) -> Option<Vec<u8>> {
-    use super::charset::Kind;
-    fn load(text: &'static str) -> Vec<(u32, Vec<u8>)> {
-        let mut v: Vec<(u32, Vec<u8>)> = text
-            .lines()
-            .filter_map(|l| {
-                let (c, h) = l.split_once('=')?;
-                let bytes = (0..h.len() / 2)
-                    .map(|i| u8::from_str_radix(&h[2 * i..2 * i + 2], 16).ok())
-                    .collect::<Option<Vec<u8>>>()?;
-                Some((u32::from_str_radix(c, 16).ok()?, bytes))
-            })
-            .collect();
-        v.sort_by_key(|e| e.0);
-        v
-    }
-    static LATIN1: OnceLock<Vec<(u32, Vec<u8>)>> = OnceLock::new();
-    static CP1252: OnceLock<Vec<(u32, Vec<u8>)>> = OnceLock::new();
-    static ISO15: OnceLock<Vec<(u32, Vec<u8>)>> = OnceLock::new();
-    let t = match target {
-        Kind::Latin1 => {
-            LATIN1.get_or_init(|| load(include_str!("../data/iconv_translit_latin1.dat")))
-        }
-        Kind::Rs("cp1252") => {
-            CP1252.get_or_init(|| load(include_str!("../data/iconv_translit_cp1252.dat")))
-        }
-        Kind::Rs("iso15") => {
-            ISO15.get_or_init(|| load(include_str!("../data/iconv_translit_iso15.dat")))
-        }
-        _ => return None,
-    };
-    t.binary_search_by_key(&cp, |e| e.0)
-        .ok()
-        .map(|i| t[i].1.clone())
 }

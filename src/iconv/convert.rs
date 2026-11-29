@@ -5,7 +5,7 @@ use std::io::Write;
 
 use super::charset::{Encoder, Kind};
 use super::decode::{Dec, decode};
-use super::subst::{Format, translit, translit_for};
+use super::subst::{Format, translit};
 
 pub struct Conv {
     pub enc: Encoder,
@@ -30,13 +30,10 @@ impl Conv {
 
     /// The bytes standing in for the unconvertible `cp`: translit, substitution; `None`: none.
     pub fn replacement(&mut self, cp: u32) -> Option<(Vec<u8>, bool)> {
-        if self.translit {
-            if let Some(b) = translit_for(self.enc.kind(), cp) {
-                return Some((b, false));
-            }
-            if let Some(b) = translit(cp).and_then(|t| self.encode_str(t)) {
-                return Some((b, false));
-            }
+        if self.translit
+            && let Some(b) = translit(cp).and_then(|t| self.encode_str(t))
+        {
+            return Some((b, false));
         }
         if self.discard {
             return None;

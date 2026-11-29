@@ -1,4 +1,4 @@
-//! `iconv` for Skua Bash, as Git Bash's GNU libiconv 1.19 `iconv`. See `src/iconv/`.
+//! `iconv` for Skua Bash, compatible with Git Bash's `iconv`. See `src/iconv/`.
 
 #[path = "../iconv/mod.rs"]
 mod iconv;

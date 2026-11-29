@@ -4,8 +4,9 @@
 //!
 //! Differences: the character sets are the Unicode forms, ASCII, ISO-8859-x, the Windows code
 //! pages, KOI8, Mac Roman and the common CJK sets (via `encoding_rs`, so a few unusual
-//! mappings follow WHATWG); `//TRANSLIT` has libiconv's table for Latin, punctuation, symbols
-//! and emoji but not its locale-specific entries; `-l` lists only what is supported.
+//! mappings follow WHATWG); `//TRANSLIT` uses Skua's own table (generated from the Unicode
+//! Character Database, see `tools/gen_iconv_translit.py`), so a few approximations differ from
+//! libiconv's; `-l` lists only what is supported.
 
 mod args;
 mod charset;
