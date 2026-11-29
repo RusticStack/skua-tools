@@ -30,4 +30,19 @@ Git Bash's output, so these are small native programs written for that output.
 - `python` / `python3`: launchers, not interpreters. Each finds a real Python and runs it with the same arguments, stdio and status: per `PATH` directory the asked-for name, then the other one (a python.org install or a venv has `python.exe` only), skipping the App Installer stubs in `WindowsApps` (zero-length app execution aliases that print an install hint or open the Microsoft Store) and copies of the launcher; then the `py` launcher (`py -3` for `python3`). No Python: one line and status 127, never a Store window.
 - `wget`: GNU Wget's common options on top of Windows' `curl.exe` (`%SystemRoot%\System32\curl.exe`, else PATH): `-q -v -nv -O FILE|- -P DIR --header -c --no-check-certificate -T -t -U --post-data --post-file`, file name from the URL (`index.html`, `name.1` when it exists), redirects followed, exit status 0/1/2/3/4/5/8 as GNU Wget. Other options are refused with a message. `--version` says it is the skua-tools wget on curl, not GNU Wget.
 
-Built by Skua Bash's `skua/build-uutils.ps1` (entry in `skua/uutils.toml`). MIT.
+## Linux and macOS
+
+Everything builds, is tested and packaged on `x86_64-unknown-linux-gnu` and `aarch64-apple-darwin` too (CI: `.github/workflows/skua.yml`); Windows behaviour is unchanged. Off Windows:
+
+- `file`, `dos2unix`/`unix2dos`, `clear`, `gzip`/`gunzip`/`zcat`, `unzip`, `zip`, `xxd`, `column`, `iconv` behave as above.
+- `id`, `ps`, `pgrep`, `pkill`: there is no Cygwin layout to reproduce, so each runs the system's own (the first on `PATH` that is not itself) with the same arguments, in place of itself; none: `NAME: command not found`, status 127.
+- `perl`: `SKUA_PERL`, else the system's `perl` on `PATH`.
+- `python` / `python3`: the asked-for name on `PATH`, then the other one (executable files only, copies of the launcher skipped); no `py` launcher, no Store stubs.
+- `start`: the desktop's opener (`open` on macOS, `xdg-open` elsewhere), once per argument; a leading `""` (the Windows title) is dropped. `SKUA_START_DRY_RUN=1` prints `open ARG` lines.
+- `egrep` / `fgrep`: `grep` next to the binary, else on `PATH`.
+- `wget`: `curl` on `PATH`.
+- A closed stdout (EPIPE) exits 141 as on Windows.
+
+`tools/package-unix.sh --target <triple> --out <dir> [--version <v>]` builds the release binaries and writes `skua-tools-<version>-<target>.tar.gz` (`bin/` with `gunzip`, `zcat` and `unix2dos` as links, `LICENSE`, `THIRD-PARTY.txt` from cargo-about, `SHA256SUMS`) and its `.sha256`.
+
+Built for Skua's Windows bundle by Skua Bash's `skua/build-uutils.ps1` (entry in `skua/uutils.toml`). MIT.

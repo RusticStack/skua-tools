@@ -184,7 +184,7 @@ fn saves_to_the_url_file_name_and_never_overwrites() {
         .code(),
         Some(0)
     );
-    assert_eq!(d.read(r"sub\data.bin"), b"\x00\x01\x02");
+    assert_eq!(d.read("sub/data.bin"), b"\x00\x01\x02");
     // `-O FILE` is used as given: `-P` does not apply to it (GNU Wget: -O is like redirection).
     assert_eq!(
         wget(

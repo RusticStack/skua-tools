@@ -1,0 +1,13 @@
+skua-tools compiles in the Rust crates below; each license text follows once, with the crates
+that use it. The Rust standard library (MIT OR Apache-2.0) is compiled in too; both texts are in
+the list.
+
+{{#each crates}}{{package.name}} {{package.version}}: {{license}}
+{{/each}}
+{{#each licenses}}
+==============================================================================
+{{{name}}} ({{id}})
+Used by:{{#each used_by}} {{crate.name}} {{crate.version}}{{/each}}
+------------------------------------------------------------------------------
+{{{text}}}
+{{/each}}
