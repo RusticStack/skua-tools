@@ -171,9 +171,10 @@ struct Subject {
     groups: Vec<u32>,
 }
 
-/// GNU `quote()` in a UTF-8 locale: curly quotes, C escapes for `\` and control characters.
+/// GNU `quote()` in Git for Windows' locale: ASCII quotes, C escapes for `\` and
+/// control characters.
 fn quote(s: &str) -> String {
-    let mut q = String::from("\u{2018}");
+    let mut q = String::from("'");
     for c in s.chars() {
         match c {
             '\\' => q.push_str("\\\\"),
@@ -188,7 +189,7 @@ fn quote(s: &str) -> String {
             c => q.push(c),
         }
     }
-    q.push('\u{2019}');
+    q.push('\'');
     q
 }
 
