@@ -135,7 +135,7 @@ fn help_version_and_errors() {
     assert_eq!(unknown.status.code(), Some(1));
     assert_eq!(
         String::from_utf8_lossy(&unknown.stderr),
-        "id: \u{2018}no-such-user-9z\u{2019}: no such user\n"
+        "id: 'no-such-user-9z': no such user\n"
     );
     // Well-known accounts have fixed ids on every Windows machine.
     let system = ours(&["-u", "SYSTEM"]);
