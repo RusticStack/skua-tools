@@ -1,0 +1,56 @@
+schema: 1
+on:
+  push: { branches: [main] }
+  pull_request: { branches: [main] }
+  manual: true
+concurrency: { group: "${{ event.key }}", cancel_in_progress: true }
+jobs:
+  linux:
+    image: "rust:1"
+    runs_on: { labels: [egress] }
+    resources: { cpu: 4, memory: "8GiB", disk: "20GiB" }
+    env:
+      HOME: /tmp
+      TAR_OPTIONS: "--no-same-owner"
+      CARGO_HOME: /cache/cargo
+      RUSTUP_HOME: /cache/rustup
+      RUSTUP_TOOLCHAIN: stable
+      PATH: "/tmp/bin:/cache/cargo/bin:/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+      RUST_BACKTRACE: "1"
+    cache:
+      - name: crates
+        class: downloads
+        key: "crates-${{ hash_files('Cargo.lock') }}"
+        paths: [/cache/cargo]
+      - name: target
+        class: compiler
+        key: "target-${{ hash_files('Cargo.lock') }}"
+        paths: [target]
+      - name: toolchain
+        class: downloads
+        key: "rustup-${{ hash_files('Cargo.lock') }}"
+        paths: [/cache/rustup]
+    steps:
+      # The image has the compiler, but neither clippy nor rustfmt, and its own directories are read-only.
+      - id: toolchain
+        run: "rustup toolchain install stable --profile minimal --no-self-update --component clippy,rustfmt"
+      - id: about
+        run: |
+          mkdir -p /tmp/bin
+          curl -fsSL https://github.com/EmbarkStudios/cargo-about/releases/download/0.9.3/cargo-about-0.9.3-x86_64-unknown-linux-musl.tar.gz -o /tmp/about.tar.gz
+          tar -xzf /tmp/about.tar.gz -C /tmp/bin --strip-components 1
+      - id: build
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu --bins
+      - { id: test, run: cargo test --locked --no-fail-fast }
+      - { id: fmt, run: cargo fmt --check }
+      - id: clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - id: package
+        run: tools/package-unix.sh --target x86_64-unknown-linux-gnu --out dist
+        shell: bash
+    artifacts:
+      - name: skua-tools-linux
+        paths: [dist/*.tar.gz, dist/*.tar.gz.sha256]
+        required: true
