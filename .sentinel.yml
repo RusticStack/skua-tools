@@ -24,10 +24,6 @@ jobs:
         class: downloads
         key: "crates-${{ hash_files('Cargo.lock') }}"
         paths: [/cache/cargo]
-      - name: target
-        class: compiler
-        key: "target-${{ hash_files('Cargo.lock') }}"
-        paths: [target]
       - name: toolchain
         class: downloads
         key: "rustup-${{ hash_files('Cargo.lock') }}"
