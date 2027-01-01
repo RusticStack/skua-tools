@@ -50,3 +50,27 @@ jobs:
       - name: skua-tools-linux
         paths: [dist/*.tar.gz, dist/*.tar.gz.sha256]
         required: true
+  windows:
+    runs_on: { os: windows, labels: [egress] }
+    resources: { cpu: 4, memory: "8GiB", disk: "30GiB" }
+    timeout: 1h
+    env:
+      CARGO_HOME: C:/cache/cargo
+      RUSTUP_TOOLCHAIN: "stable"
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      RUST_BACKTRACE: "1"
+    cache:
+      - name: crates-windows
+        class: downloads
+        key: "crates-windows-${{ hash_files('Cargo.lock') }}"
+        paths: [/cache/cargo]
+    steps:
+      - id: toolchain
+        run: "rustup toolchain install stable --profile minimal --no-self-update --component clippy,rustfmt"
+      - id: build
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc --bins
+      - { id: test, run: cargo test --locked --no-fail-fast }
+      - { id: fmt, run: cargo fmt --check }
+      - id: clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
