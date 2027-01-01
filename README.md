@@ -32,7 +32,7 @@ Git Bash's output, so these are small native programs written for that output.
 
 ## Linux and macOS
 
-Everything builds, is tested and packaged on `x86_64-unknown-linux-gnu` and `aarch64-apple-darwin` too (CI: `.sentinel.yml` for Linux, `.github/workflows/skua.yml` for macOS and Windows); Windows behaviour is unchanged. Off Windows:
+Everything builds, is tested and packaged on `x86_64-unknown-linux-gnu` and `aarch64-apple-darwin` too (CI: `.sentinel.yml` for Linux and Windows, `.github/workflows/skua.yml` for macOS); Windows behaviour is unchanged. Off Windows:
 
 - `file`, `dos2unix`/`unix2dos`, `clear`, `gzip`/`gunzip`/`zcat`, `unzip`, `zip`, `xxd`, `column`, `iconv` behave as above.
 - `id`, `ps`, `pgrep`, `pkill`: there is no Cygwin layout to reproduce, so each runs the system's own (the first on `PATH` that is not itself) with the same arguments, in place of itself; none: `NAME: command not found`, status 127.
